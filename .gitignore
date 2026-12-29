@@ -1,0 +1,21 @@
+# Lean build output and downloaded dependencies
+.lake/
+
+# LaTeX build output
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Local files
+__pycache__/
+*.pyc
+.DS_Store
+
+# The data modules of the certificates are unpacked from n-Lines/Certificates/*.tar.xz
+# into n-Lines/LeanCode/L<n> by unpack.py. The .gitignore of each of these folders lists them.

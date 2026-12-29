@@ -1,0 +1,4 @@
+# Every file is stored and checked out byte for byte: the manifests bind the Lean modules by their bytes.
+* -text
+*.pdf binary
+*.xz binary -delta

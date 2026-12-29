@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Showcase21",
+  "solution_module": "Showcase21_WithProofs",
+  "theorem_names": [
+    "Lines21.optimal_21_lines"
+  ],
+  "definition_names": [
+    "Lines21.Point",
+    "Lines21.IsConfiguration",
+    "Lines21.lineAngle",
+    "Lines21.leastAngle",
+    "Lines21.IsContact",
+    "Lines21.Congruent",
+    "Lines21.IsUniqueMaximizer",
+    "Lines21.inDegrees",
+    "Lines21.X₀",
+    "Lines21.contacts"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

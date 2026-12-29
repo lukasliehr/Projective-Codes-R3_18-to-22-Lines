@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Showcase18",
+  "solution_module": "Showcase18_WithProofs",
+  "theorem_names": [
+    "Lines18.optimal_18_lines"
+  ],
+  "definition_names": [
+    "Lines18.Point",
+    "Lines18.IsConfiguration",
+    "Lines18.lineAngle",
+    "Lines18.leastAngle",
+    "Lines18.IsContact",
+    "Lines18.Congruent",
+    "Lines18.IsUniqueMaximizer",
+    "Lines18.inDegrees",
+    "Lines18.X₀",
+    "Lines18.cosinePolynomial",
+    "Lines18.contacts"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,500 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+\numberwithin{equation}{section}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\hypersetup{hidelinks,pdftitle={Twenty-one lines in three dimensions: the arguments of the proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\coh}{\operatorname{coh}}
+% names of Lean, which may be broken after a dot
+\makeatletter
+\def\lean@parts#1.#2\@nil{\detokenize{#1}\ifx\relax#2\relax\else.\allowbreak\lean@parts#2\@nil\fi}
+\newcommand{\lean}[1]{{\ttfamily\lean@parts#1.\@nil}}
+\makeatother
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\formal}{\par\smallskip\noindent\textit{Formal statement.}\ }
+\begin{document}
+\title[Twenty-one lines in three dimensions]{Twenty-one lines in three dimensions:\\ the arguments of the proof}
+\date{December 2026}
+\begin{abstract}
+We determine the largest possible least angle between $21$ lines through the origin of $\R^3$ and show that the set of lines that has it is unique up to orthogonal transformations. The lines are treated as $42$ points of the sphere whose convex hull is invariant under the antipodal map. One inequality for the angles of its faces, applied with many choices of weights, restricts the possible triangulations to a list of $766$. Further inequalities exclude all of them except seven, and for these seven a comparison with the best set of lines finishes the proof. All finite computations are carried out by the kernel of Lean. The text gives the arguments and the names of the formal theorems.
+\end{abstract}
+\maketitle
+
+\section{The theorem and the plan of the proof}\label{statement}
+\subsection*{The statement}
+A line through the origin of $\R^3$ is given by a unit vector, and the opposite vector gives the same line. For unit vectors $X_1,\dots,X_n$ let
+\[
+ \coh(X)=\max_{i<j}|\ip{X_i}{X_j}| .
+\]
+This number, the \emph{coherence}, is the cosine of the least angle between two of the lines. So the least angle is as large as possible when the coherence is as small as possible. Two sets of lines are \emph{congruent} if an orthogonal map carries the lines of one to the lines of the other. In terms of the unit vectors we allow a relabelling and a choice of signs.
+
+The best set of $21$ lines is given up to small errors by the integers $T_{ik}$ of Table~\ref{coords}.
+\begin{table}[htbp]\centering\small\caption{The integers $T_{ik}$: the coordinates of the best configuration, multiplied by $10^{12}$.}\label{coords}
+\begin{tabular}{rrrr}\toprule $i$&$T_{i1}$&$T_{i2}$&$T_{i3}$\\\midrule
+0&$-809256285757$&$0$&$587455754898$\\
+1&$0$&$0$&$1000000000000$\\
+2&$732159586046$&$526947718358$&$-431588279125$\\
+3&$134867762221$&$-986771056547$&$-89964263321$\\
+4&$-250073945104$&$769648463922$&$587455754898$\\
+5&$-727406815974$&$533489345157$&$431588279125$\\
+6&$980151473940$&$-176662161932$&$-89964263321$\\
+7&$689119786058$&$-719041272660$&$89964263321$\\
+8&$-250073945104$&$-769648463922$&$587455754898$\\
+9&$-274907306609$&$859160945397$&$-431588279125$\\
+10&$470899162797$&$877587835947$&$-89964263321$\\
+11&$533113446513$&$0$&$846043765504$\\
+12&$164741114902$&$-507021017230$&$846043765504$\\
+13&$431297838159$&$-313356221659$&$-846043765504$\\
+14&$896798612901$&$433195890129$&$89964263321$\\
+15&$282597450125$&$856662266301$&$431588279125$\\
+16&$431297838159$&$313356221659$&$-846043765504$\\
+17&$164741114902$&$507021017230$&$846043765504$\\
+18&$-654702087982$&$-475668910093$&$-587455754898$\\
+19&$654702087982$&$-475668910093$&$587455754898$\\
+20&$-902061645286$&$4042947703$&$-431588279125$\\
+\bottomrule\end{tabular}\end{table}
+\begin{theorem}\label{main}
+There are a number $c$ and $21$ unit vectors $X_i$ with
+\begin{gather*}
+ 846043765503558\le 10^{15}c\le 846043765503559,\\
+ \max_{i,k}|X_{ik}-10^{-12}T_{ik}|\le10^{-11},
+\end{gather*}
+such that the coherence of $X$ is $c$ and exactly $40$ pairs $i<j$ satisfy $|\ip{X_i}{X_j}|=c$. Every set of $21$ lines with coherence at most $c$ is congruent to $X$. In particular $c$ is the least coherence of $21$ lines.
+\end{theorem}
+{\par\raggedright\formal \lean{L21.Lines21} and \lean{L21.table} in \file{L21/Statement.lean}, with the proof \lean{L21.lines21} in \file{L21/Proof.lean}. The translation into angles is \lean{Lines.LeastAngle.least_eq} and \lean{Lines.LeastAngle.greatest} in \file{Lines/LeastAngle.lean}. The numerical configuration goes back to \cite{chs}.\par}
+
+\subsection*{The plan}
+Let $c_0=846043766/10^9$. This rational number is larger than $c$ by less than $5\cdot10^{-10}$, and it replaces $c$ in all steps but the last. Let $Y$ be a set of $21$ lines with coherence at most $c$. We show in the following order that $Y$ is congruent to $X$.
+\begin{enumerate}
+\item The $42$ unit vectors of the lines of $Y$ are the vertices of a triangulated convex polyhedron that is invariant under the antipodal map (Section~\ref{lift}). Here one needs that there are no $22$ lines with coherence at most $c_0$ (Section~\ref{nomore}).
+\item One inequality for the angles of the faces is the source of all further restrictions (Section~\ref{rows}). A \emph{row} is a choice of weights in this inequality for which a finite computation gives a contradiction or a bound.
+\item Every vertex has between four and eleven neighbours (Section~\ref{low}), and only $140$ lists of the numbers of vertices with four, five, \dots\ neighbours are possible (Section~\ref{lists}).
+\item A search on the projective plane finds all triangulations that satisfy further necessary conditions. There are $766$ (Sections~\ref{search} and~\ref{partial}).
+\item For all but seven of them, rows show that $Y$ cannot have this triangulation (Section~\ref{endmaps}). The seven others are the triangulation of $X$ and six close relatives of it. For them rows lead to small boxes for the lengths of the edges, and in these boxes a sharper estimate for single triangles shows that the edges have nearly the same lengths as those of $X$ (Section~\ref{states}).
+\item Close to $X$ the sums of the angles at the vertices determine all lengths of the edges, for each of the seven triangulations. So $Y$ is congruent to $X$ (Section~\ref{local}).
+\end{enumerate}
+
+\subsection*{The configuration exists}
+A rotation by $72^\circ$ permutes the lines of $X$. The axis of this rotation is one of the lines. We choose the frame such that one of the points $X_i$ is on the third axis and another one is in a coordinate plane. The other $60$ coordinates and the number $c$ are the unknowns. The conditions $\ip{X_i}{X_i}=1$, and $\ip{X_i}{X_j}=\pm c$ for the $40$ pairs, are $61$ equations $F(y)=0$ of degree at most two. Let $y_0$ be an approximate solution with $24$ digits and $B$ an approximate inverse of the matrix of the derivatives at $y_0$. A check with integers shows that the map
+\[
+ y\ \longmapsto\ y-B\,F(y)
+\]
+is a contraction of a small ball around $y_0$. Its fixed point is a solution. All other inner products are smaller than $c$ in absolute value. The largest of them is about $0.8422$; it belongs to five pairs.
+{\par\raggedright\formal \lean{Tammes.exists_zero} in \file{Tammes/RefFix.lean}, \lean{Lines.exists_refL} in \file{Lines/Ref.lean}, \lean{L21.exists_X} and \lean{L21.IsX.table_near} in \file{L21/Ref.lean}, with the data in \file{L21/RefD.lean}; \lean{L21.IsX.sepc} and \lean{L21.IsX.card} in \file{L21/Loc.lean}.\par}
+
+\section{From lines to a triangulation of the projective plane}\label{lift}
+In this section $n$ is any number of lines, and $2c_0^2\ge1$, $c_0<1$. Let $Y$ consist of $n$ unit vectors with coherence at most $c_0$. Together with the opposite vectors they are $2n$ points of the unit sphere. We number them so that a permutation $\tau$ without fixed points, with $\tau^2=1$, describes the antipodal map: $Y_{\tau(v)}=-Y_v$. Two different points among them have an inner product of at most $c_0$.
+
+Suppose that there are no $n+1$ lines with coherence at most $c_0$. Then the points are \emph{saturated}: every unit vector $z$ has $\ip{z}{Y_v}>c_0$ for some $v$. Otherwise the inner products of $z$ with $Y_v$ and with $-Y_v$ would all be at most $c_0$, and the line of $z$ could be added.
+{\par\raggedright\formal \lean{Lines.SepL.lift}, \lean{Lines.lift_anti} and \lean{Lines.sat_of_no_more_lines} in \file{Lines/Model.lean}.\par}
+
+\begin{lemma}\label{hull}
+The boundary of the convex hull of a saturated set of this kind has a triangulation with the given points as vertices that is invariant under the antipodal map: if $(i,j,k)$ is a face in the positive sense, then $(\tau j,\tau i,\tau k)$ is a face in the positive sense. Opposite faces have the same side lengths and angles.
+\end{lemma}
+\begin{proof}
+Let $z$ be the outer unit normal of a facet and $h=\max_v\ip{z}{Y_v}$. Saturation gives $h>c_0>0$ for every $z$. So the origin is an interior point, and the facet lies in the plane $\ip{z}{x}=h$. Its vertices lie on a circle of the sphere. The facet with the normal $-z$ is a different one, and its vertices are the opposite points. In each pair of opposite facets we cut one polygon into triangles by the diagonals from one vertex and carry this division to the other polygon. The antipodal map reverses the orientation of the sphere, which explains the order of the labels in the lemma. Radial projection makes a triangulation of the sphere out of the boundary.
+\end{proof}
+{\par\raggedright\formal \lean{Lines.exists_faceted}, \lean{Lines.isHull_of_faceted} and \lean{Lines.exists_hullA} in \file{Lines/GeoAnti.lean}.\par}
+
+Let $d(v)$ be the number of neighbours of the vertex $v$, its \emph{degree}. By Euler's formula $\sum_v(6-d(v))=12$. The triangulation has $6n-6$ edges and $4n-4$ faces. An edge with the end points $Y_a,Y_b$ has $\ip{Y_a}{Y_b}\ge2c_0^2-1\ge0$, because both points lie on a circle whose spherical radius is less than $\arccos c_0$. Therefore a vertex and its antipode have no common neighbour. It follows that the quotient by $\tau$ is a triangulation of the projective plane with $n$ vertices, $3n-3$ edges and $2n-2$ triangles, in which a vertex has the same degree as its two lifts. For $21$ lines these numbers are $21$, $60$ and $40$, and
+\begin{equation}\label{euler}
+ \sum_{v\ \mathrm{mod}\ \tau}(6-d(v))=6 .
+\end{equation}
+{\par\raggedright\formal \lean{Tammes.IsHull.degsum} and \lean{Tammes.Metric.prod_lo} in \file{Tammes/GeoInterface.lean}, \lean{Lines.IsHullA.degree}, \lean{Lines.IsHullA.star_disjoint} and \lean{Lines.IsHullA.degree_sum} in \file{Lines/GeoPair.lean}.\par}
+
+\section{One inequality for a triangulation}\label{rows}
+\subsection*{Half angles}
+Let $R$ be the spherical radius of the circle through the vertices of a face $f$, and let $g_{fe}$ be the angle opposite the side $e$ in the plane triangle with the same vertices. These three angles have the sum $\pi$. If $p_e$ is the inner product of the end points of $e$, then
+\[
+ p_e=1-2(\sin R\,\sin g_{fe})^2,\qquad\text{and we put}\quad
+ \omega_{fe}=\arctan\frac{\cos g_{fe}}{\cos R\,\sin g_{fe}} .
+\]
+The spherical angle of the face at a vertex is the sum of the numbers $\omega_{fe}$ of the two sides that meet there. The angles at a vertex have the sum $2\pi$. The number $\omega_{fe}$ is negative if $g_{fe}$ is obtuse, but for the two faces $f,f'$ at an edge $e$ we always have
+\begin{equation}\label{conv}
+ \omega_{fe}+\omega_{f'e}\ge0,
+\end{equation}
+since the polyhedron is convex at $e$.
+{\par\raggedright\formal \lean{Tammes.Half.Face.prod}, \lean{Tammes.Half.Face.gam_sum}, \lean{Tammes.Half.Face.corner} and \lean{Tammes.Half.conv} in \file{Tammes/GeoHalf.lean}, \lean{Tammes.Metric.sum} in \file{Tammes/GeoInterface.lean}.\par}
+
+\subsection*{The inequality}
+As a measure for the length of an edge we use
+\[
+ x_e=\frac{c_0-p_e}{1-c_0}\ \ge0 .
+\]
+The edge is longer if $x_e$ is larger, and $x_e=0$ for the shortest edges that are allowed.
+
+\begin{proposition}\label{row}
+Give each pair of opposite vertices a weight $w_v$, and each pair of opposite edges a polynomial $H_e(x)=h_e+k_ex+q_ex^2$ that is not negative on the interval of the values $x_e$ in question. For each face $f$ and each side $e$ of $f$ choose a number $b_{fe}$. Suppose that every face satisfies
+\begin{equation}\label{face}
+ \sum_{e=ij\ \mathrm{in}\ f}
+ \big[(w_i+w_j+H_e(x_e))\,\omega_{fe}+b_{fe}x_e\big]\ \le\ m_f .
+\end{equation}
+Then
+\begin{equation}\label{cert}
+ 2\pi\sum_v w_v+\sum_e(b_{fe}+b_{f'e})x_e\ \le\ \sum_f m_f ,
+\end{equation}
+where the sums run over the vertices, edges and faces of the projective plane, and $f,f'$ are the two faces at $e$.
+\end{proposition}
+\begin{proof}
+Add \eqref{face} over all faces of the sphere. The terms with $w_v$ add up to $w_v$ times the sum of the angles at $v$, that is, to $2\pi w_v$. The terms with $H_e$ add up to $H_e(x_e)(\omega_{fe}+\omega_{f'e})$, which is not negative by \eqref{conv} and may be omitted. Opposite vertices, edges and faces give the same terms, so we may divide by two.
+\end{proof}
+{\par\raggedright\formal \lean{Tammes.Metric.basic} in \file{Tammes/MainHull.lean}; for certificates of one triangulation \lean{Lines.Seen.pair} in \file{Lines/CertModel.lean} and \lean{Lines.Pair.one_sound} in \file{Lines/CertPair.lean}.\par}
+
+If we choose $b_{f'e}=-b_{fe}$, then the second sum in \eqref{cert} vanishes, and the numbers $b_{fe}$ only transfer a part of the bound from one face to its neighbour. A set of numbers $w,H,b,m$ for which \eqref{face} holds and \eqref{cert} is false excludes the triangulation. We call it a \emph{row}, after the row of integers that stores it.
+
+\subsection*{Tables}
+A face has three free parameters, and \eqref{face} is a statement for all faces with $\cos R>c_0$ and $p_e\le c_0$. The left side is a sum of the functions $\omega$, $x\omega$, $x^2\omega$ and $x$ of single sides. The kernel cannot evaluate them, but it can add integers from a table. Define $\theta\in(0,\pi/2]$ by $\sin\theta\sin R=\sqrt{(1-c_0)/2}$. The condition $p_e\le c_0$ says that $g_{fe}\ge\theta$, and so $\theta\le\pi/3$. For a table with $m$ parts write
+\[
+ g_i=\theta+3su_i,\qquad s=(\pi/3-\theta)/m,\qquad u_i\ge0,\quad u_1+u_2+u_3=m .
+\]
+The table contains integer bounds for the four functions at the nodes of a grid for $(\theta,u_i)$. Bounds for the second derivatives control the error between the nodes, and this error is included in the integers. Therefore \eqref{face} follows if a sum of integers is small enough at each node $(u_1,u_2,u_3)$ of the grid. Many of these sums are evaluated at the same time as one addition of long natural numbers. For $21$ lines there are tables with $16$, $32$, $64$ and $128$ levels of $\theta$ and with up to $128$ parts.
+{\par\raggedright\formal \lean{Tammes.FaceK.Tab.cov} in \file{Tammes/FaceCov.lean}, \lean{Tammes.FaceK.cell_bd} in \file{Tammes/FaceGrid.lean}, \lean{Tammes.CertK.rows_sound} in \file{Tammes/MainRow.lean} and \lean{Lines.Pair.face_sound} in \file{Lines/CertPairS.lean}. The tables are \lean{L21.T64x64.cov} and similar theorems.\par}
+
+\section{There are no twenty-two lines}\label{nomore}
+Saturation needs the following fact.
+\begin{proposition}
+There are no $22$ lines with coherence at most $c_0$.
+\end{proposition}
+The least coherence of $22$ lines is $0.8489238\ldots$, which is larger than $c_0$. So the proposition follows from the theorem for $22$ lines in this repository. The formal proof uses a part of it only. The search for $22$ lines, with a threshold above $0.8489238$, gives $14$ triangulations. Certificates for the same threshold exclude $13$ of them. The last one is the triangulation of the best $22$ lines, and a certificate for the smaller threshold $c_0$ excludes it. No statement about the uniqueness of the best $22$ lines is needed.
+{\par\raggedright\formal \lean{L21.none22} in \file{L21/None22.lean}, with \lean{L22.out5} in \file{L22/Out5.lean} and \lean{L22.CLow.all} in \file{L21/Low22.lean}.\par}
+
+
+\section{Vertices with few neighbours}\label{low}
+From now on $Y$ is a set of $21$ lines with coherence at most $c_0$, and we use the triangulation of Section~\ref{lift} with its $42$ vertices. Every vertex has at least three neighbours. All angles of the faces are larger than $0.524$, and $12\cdot0.524>2\pi$. So no vertex has more than eleven neighbours. An inequality for the faces around two adjacent vertices shows that a vertex of degree three has no neighbour of degree four. The other statements of this section need an inequality that knows more about the place of each vertex.
+{\par\raggedright\formal \lean{L21.le11} in \file{L21/Ess.lean}, \lean{Lines.le_eleven} and \lean{Lines.no34_of} in \file{Lines/DegLocal.lean}, \lean{L21.no34} in \file{L21/Low.lean}.\par}
+
+\subsection*{Weights that depend on the place}
+Suppose that every vertex $v$ belongs to one of a few \emph{classes}, and that every edge has one of a few \emph{kinds}, which depend on the classes of its end points and of its two faces. An edge is called long if $1024\,x_e\ge573$. A \emph{label} of a vertex consists of its class, an interval that contains its degree, and an interval that contains the number of its long edges. We choose a weight $w$ and a price $p$ for each label, and a polynomial $H$ and a transfer $b$ for each kind of edge, for each pair of labels at its ends, and for each of a few intervals of $x_e$. Then we verify \eqref{face} for all triangles of labels that can occur, where $m_f$ is the sum of the prices of the three corners and of some corrections for long edges. The transfers cancel, or a certain charge $U(e)x_e$ remains at each edge $e$ of a kind.
+
+At a vertex $v$ with the label $\ell$ the angles contribute $2\pi w_\ell$, and the prices cost $p_\ell$ for each of the $d(v)$ corners, and a correction for each long edge. Let $\lambda$ be a real number, and let $M_\kappa$ be a lower bound for
+\[
+ 2\pi w_\ell-d(v)\,p_\ell-(\text{corrections})+\lambda\,(6-d(v))
+\]
+for all vertices of the class $\kappa$. Euler's formula $\sum_v(6-d(v))=12$ gives
+\begin{equation}\label{classes}
+ \sum_v M_{\kappa(v)}+\sum_eU(e)x_e\ \le\ 12\lambda .
+\end{equation}
+So an inequality for the whole sphere follows from finitely many checks, and only the number of vertices of each class enters.
+{\par\raggedright\formal \lean{Lines.Low3.Cfg.total} in \file{Lines/Low3Tot.lean}; the checker is \lean{Lines.Low3.tiles} in \file{Lines/Low3K.lean}.\par}
+
+\subsection*{No path of three edges from a point to its antipode}
+\begin{proposition}\label{path}
+There are no edges $xu$, $uy$ and $y\,\tau(x)$.
+\end{proposition}
+\begin{proof}
+Suppose that such a path exists, with the vertices $a,b,c,\tau a$. Together with the opposite path it is a closed path of six edges with the vertices $a,b,c,\tau a,\tau b,\tau c$. We distinguish two places: the $6$ vertices on this path, and the $36$ others. Each edge of the path has a charge $U=L$, which is the same on its two sides, and there are no other charges.
+
+The sum of the $x_e$ on the path is large. The path from $a$ to $\tau a$ has at least the length $\pi$, and the function $\arccos$ is concave on $[0,1]$, so the three inner products have a sum of at most $3\cos(\pi/3)=\tfrac32$. Hence the sum of the $x_e$ on these three edges is at least $(3c_0-\tfrac32)/(1-c_0)$, and it is twice as large on the closed path. With these numbers \eqref{classes} is false.
+\end{proof}
+{\par\raggedright\formal \lean{Lines.no_path3} in \file{Lines/GeoEss.lean}, \lean{L21.no_path3} in \file{L21/Ess.lean}.\par}
+
+\subsection*{No vertex of degree three}
+\begin{proposition}\label{three}
+Every vertex has between four and eleven neighbours.
+\end{proposition}
+\begin{proof}
+Suppose that $v$ has degree three. Then $\tau v$ has degree three, too. The three neighbours of $v$ are pairwise adjacent. Two vertices of degree three are not adjacent, since otherwise there would be only four vertices, and a vertex of degree four is not adjacent to $v$, as we have seen. So the six neighbours of $v$ and $\tau v$, which are different, have at least degree five. The three neighbours of $v$ form a triangle around the star of $v$. Behind each of its three sides there is another face, whose third corner we call a tip. Because the neighbours of $v$ have at least five neighbours, the tips are different vertices. So there are $2$ vertices of degree three in question, $6$ neighbours, $6$ tips and $28$ other vertices. These are the four classes. There are no charges, and the numbers $M$ of the certificate satisfy
+\[
+ 2M_1+6M_2+6M_3+28M_4>12\lambda .
+\]
+This contradicts \eqref{classes}.
+\end{proof}
+It follows that three vertices which are joined to each other by edges are the corners of a face. A cycle of three edges that is not a face has at least one vertex on each side. A smallest such cycle and estimates for the angles on one side lead to a vertex of degree three on that side.
+{\par\raggedright\formal \lean{Lines.Low3.no_three} in \file{Lines/Low3No.lean}, \lean{L21.degrees} and \lean{L21.clique} in \file{L21/Low.lean}, with the weights in \file{L21/LowK.lean}.\par}
+
+\subsection*{Vertices of degree four}
+Rows for the faces around one vertex give two more restrictions, which the search uses.
+\begin{itemize}
+\item A vertex of degree $4$, $5$ or $6$ has at most $1$, $2$ or $3$ neighbours of degree four, respectively. If it had more, then one of a few patterns of neighbours of degree four would occur around it, and for each pattern a row gives a contradiction.
+\item If two faces have a common edge, then their four corners have together at least $19$ neighbours.
+\end{itemize}
+{\par\raggedright\formal \lean{L21.Fours.neighbours} in \file{L21/Fours.lean}, \lean{L21.Diamond.sum19} in \file{L21/Diamond.lean}. All facts of this section are collected in \lean{L21.known} in \file{L21/Facts.lean}.\par}
+
+\section{The numbers of vertices of each degree}\label{lists}
+Let $q_d$ be the number of lines whose points have degree $d$. By \eqref{euler}
+\[
+ \sum_{d=4}^{11}q_d=21,\qquad \sum_{d=4}^{11}(6-d)\,q_d=6 .
+\]
+These equations have $3623$ solutions in nonnegative integers. We call a solution a \emph{list}. Most of them do not occur.
+
+If $w_v$ and the prices of the corners depend only on the degrees, then \eqref{cert} takes the form $\sum_dq_dt_d\le0$ with integers $t_d$. Nine inequalities of this kind leave $140$ lists. In $115$ of these lists the least degree is four, and in $25$ it is five. No list has a vertex with more than nine neighbours.
+{\par\raggedright\formal \lean{Lines.Price.gains_cut} in \file{Lines/PriceDeg.lean}, \lean{Lines.Price.cover_fast} in \file{Lines/PriceCov.lean}, \lean{Lines.Price.prices_of} in \file{Lines/Price.lean}; \lean{L21.Cl.cut} and \lean{L21.Cl.lists} in \file{L21/Cuts.lean}, \lean{L21.classes_of} in \file{L21/Classes.lean}.\par}
+
+\section{The search for the triangulations}\label{search}
+\subsection*{Partial triangulations}
+The search builds the triangulation of the projective plane face by face. In fact it works on the sphere: a \emph{state} is a list of oriented faces with labelled vertices, where each face $(i,j,k)$ stands also for the opposite face $(\tau j,\tau i,\tau k)$, together with the degrees of some of the vertices. The triangulation $\mathcal T$ of $Y$ \emph{realizes} a state if the labels can be mapped to different vertices of $\mathcal T$ such that opposite labels go to opposite vertices, the faces of the state go to faces of $\mathcal T$, and the degrees agree. The aim is to show that $\mathcal T$ is one of the triangulations at the ends of the search.
+{\par\raggedright\formal \lean{Lines.Gen.Part} in \file{Lines/GenPart.lean}, \lean{Lines.Gen.Real} in \file{Lines/GenSt.lean}.\par}
+
+The search begins with a vertex of least degree and the cyclic word of the degrees of its neighbours. We call this the \emph{root star}. A rotation of the word corresponds to another first neighbour, and the reversed word belongs to the opposite vertex. So one root star for each word up to rotation and reversal is enough. Then the search repeats one step. It takes an edge $a\to b$ of the known part for which the face on its left side is not known, and distinguishes the cases for the third vertex $z$ of this face: $z$ is a vertex with a known label, or a new one. In a similar way it distinguishes the cases for the degree of a vertex. If $\mathcal T$ realizes the state, then it realizes one of the new states. The stored certificate says which step is made, and for which reason a state is not continued. The kernel checks that no case is missing.
+{\par\raggedright\formal \lean{Lines.Gen.root_ok} in \file{Lines/GenRoot.lean}; the steps in \file{Lines/GenStep.lean} and \file{Lines/Gen18R.lean}, with the result \lean{Lines.Gen.unitR_ok}.\par}
+
+\subsection*{Only one hole has to be considered}
+For $21$ lines there would be many cases for the third vertex $z$. Most of them are impossible for a topological reason. The known part of the sphere consists of a connected set $A$ of faces and the opposite set $\tau A$. The edge $a\to b$ lies on the boundary of a hole of $A$. Follow this boundary from $a\to b$ on, with the known faces on the right side, until it closes.
+
+\begin{lemma}\label{hole}
+Suppose that at each vertex of the closed walk all known faces are on its right side. If the third vertex $z$ belongs to $A$, then it is on the closed walk. If $A$ and $\tau A$ have a common vertex, the same is true for every $z$ in the known part. If they have no common vertex and $z$ belongs to $\tau A$, then $\tau z$ is on the closed walk.
+\end{lemma}
+\begin{proof}
+The closed walk has no boundary. Hence there is a function $u$ on the faces of $\mathcal T$ whose values on the two sides of an edge differ by the number of times that the walk uses the edge, counted with signs. If a vertex is not on the walk, then all faces at this vertex have the same value. At a vertex on the walk, all known faces are on the right side of the walk and have the same value. Since $A$ is connected, $u$ is constant on the faces of $A$; let the value be $r-1$. The missing face $(a,b,z)$ is on the left side of $a\to b$ and has the value $r$. Suppose that $z$ belongs to $A$ and is not on the walk. One of the faces at $z$ is in $A$ and has the value $r-1$, but $(a,b,z)$ has the value $r$. This is impossible. If $A$ and $\tau A$ have a common vertex, then $A\cup\tau A$ is connected, and the same argument applies to it.
+
+Now let $z\in\tau A$, and let $A$ and $\tau A$ have no common vertex. All vertices of the walk belong to $A$, so $z$ and $\tau a$ are not on it. All faces at $z$ have the value $r$, because $(a,b,z)$ has it, and so $u=r$ on the connected set $\tau A$. A face of $\tau A$ has the vertex $\tau a$, and thus all faces at $\tau a$ have the value $r$. One of them is $(\tau b,\tau a,\tau z)$, the face opposite to $(a,b,z)$. If $\tau z$, which is a vertex of $A$, were not on the walk, then all faces at $\tau z$ would have the value $r-1$ of the faces of $A$. This is a contradiction.
+\end{proof}
+So the search has to consider the vertices on the walk, a new vertex, and the antipodes of the vertices on the walk as long as $A$ and $\tau A$ have no common vertex. The certificate of a step contains the walk, and the kernel checks it. If the condition of the lemma about the known faces is not satisfied at a vertex of the walk, then the step considers all known labels.
+{\par\raggedright\formal \lean{Lines.Gen.Ho.Rou.pot} and \lean{Lines.Gen.Ho.Rou.on} in \file{Lines/Hole18.lean}, \lean{Lines.Gen.Ho.Rou.on2} and \lean{Lines.Gen.Ho.holeR_ok} in \file{Lines/Hole18R.lean}.\par}
+
+\subsection*{One search for many lists}
+It would be a waste to repeat the search for each of the $140$ lists. We make one search for the $115$ lists with least degree four and one for the $25$ lists with least degree five. Such a set $\mathcal D$ of lists is called a \emph{family}. In the search for $\mathcal D$ the number of vertices of degree $d$ is bounded by $\max_{q\in\mathcal D}q_d$. In addition, let $a_d$ be the number of lines with known degree $d$ in a state. If no list $q\in\mathcal D$ satisfies $q_d\ge a_d$ for all $d$, then no triangulation of the family realizes the state. The checker stores the set of all $q$ with $q_d\ge a$ for each $d$ and $a$ as the bits of a number, and so the test is the intersection of a few bit sets.
+{\par\raggedright\formal \lean{Lines.Gen.fit_fam} in \file{Lines/SrchFam.lean}, \lean{Lines.Gen.FamOk} in \file{Lines/Fam18.lean}, \lean{Lines.Gen.DvR.family} in \file{Lines/FamR.lean}.\par}
+
+\subsection*{The order of the root stars}
+Let $W_0,W_1,\dots$ be the root stars of a family in a fixed order. In the search for $W_i$ we may assume that no vertex of $\mathcal T$ has one of the stars $W_0,\dots,W_{i-1}$. In fact, choose the least $i$ for which the star $W_i$ occurs in $\mathcal T$, and begin with this star. So a state is not continued if one of its vertices has an earlier star.
+{\par\raggedright\formal \lean{Lines.Gen.DvR.family} and \lean{Lines.Gen.DvR.search} in \file{Lines/FamR.lean}.\par}
+
+\section{Reasons to stop, and the result of the search}\label{partial}
+A state is not continued if no triangulation of the family realizes it. Beside the reasons of the last section, that is, the lists, the excluded stars of Section~\ref{low} and the order of the root stars, there are three more.
+
+\subsection*{The budget for the lengths}
+Let $y_e=10^6x_e$. A row with equal weights gives an upper bound $\sum_ey_e\le B$ for the sum over the $60$ edges of the projective plane. Each single edge satisfies $0\le y_e\le C$ with $C\ge10^6(1+2c_0)$. On the other hand, some sets of edges need a certain length. For a vertex of degree $d$, the edges of its star have a sum of at least $t_d$, where we take the $d$ edges between its neighbours if $d\le5$, and the $d$ edges at the vertex itself if $d\ge6$. A path of $r$ edges from a point to its antipode has at least the length $\pi$, and so the sum of its $y_e$ is at least $s_r=10^6(rc_0-r\cos(\pi/r))/(1-c_0)$, rounded. For $21$ lines
+\[
+\begin{aligned}
+ (B,C)&=(12119000,2692088),\\
+ (s_3,s_4,s_5)&=(6743028,3609778,1202509),\\
+ (t_4,t_5,t_6,t_7)&=(3310428,1377050,497264,2411374),\\
+ (t_8,t_9,t_{10},t_{11})&=(4325483,6239811,8154854,10069897).
+\end{aligned}
+\]
+Let $S_1,S_2,\dots$ be stars and paths in a state with the lower bounds $h_1,h_2,\dots$, and let $U$ be the union of their edges. Since $C-y_e\ge0$,
+\[
+ \sum_{e\in U}(C-y_e)\le\sum_j\sum_{e\in S_j}(C-y_e)\le\sum_j\big(C|S_j|-h_j\big),
+\]
+and therefore
+\[
+ C|U|-\sum_j\big(C|S_j|-h_j\big)\ \le\ \sum_{e\in U}y_e\ \le\ B .
+\]
+If this is false for the numbers on both ends, then the state does not occur. The sets $S_j$ may overlap.
+{\par\raggedright\formal \lean{Rows.Budget21.budget} and the bounds of the stars in \file{L21/Budget.lean}, \lean{Lines.IsHullA.path_prod} in \file{Lines/GeoPath.lean}, \lean{Rows.Sparse.N21.bounds} in \file{L21/SparseL.lean}, \lean{Lines.Gen.W.okLen_sound} in \file{Lines/Gen18Len.lean}.\par}
+
+\subsection*{Small maps that do not occur}
+A \emph{small map} $P$ is a list of a few faces and of the degrees of some of their vertices. It \emph{occurs} in $\mathcal T$ if its labels can be mapped to vertices of $\mathcal T$ as for a state. In general the vertices of $P$ have further neighbours, which are not specified.
+
+One row can show that $P$ does not occur in any triangulation of a family. The faces of $P$ and their vertices have their own weights $s_v$, transfers and bounds $m_f$. All other faces are treated in the same way: a corner at a vertex of degree $d$ has the weight $w_d$ and the price $P_d$, every side has the same polynomial $H_0$, and every side has the charge $-z x_e$ with $z\ge0$. To sum up, we use the budget $\sum_ex_e\le B'$, where $B'=10^{-6}B$.
+
+\begin{proposition}\label{small}
+Let the inequality \eqref{face} be true for the faces of $P$ with the bounds $m_f$, and for all other triples of degrees $i,j,k$ with the bound $P_i+P_j+P_k$. Let $S_1,S_2,\dots$ be stars and paths in $P$ with lower bounds $t_j$ for the sum of their $x_e$, and let $\mu_j\ge0$. Suppose that every edge $e$ satisfies
+\[
+ \sum_{f\in P,\ e\ \mathrm{in}\ f}(b_{fe}+z)\ \ge\ \sum_{j:\ e\in S_j}\mu_j .
+\]
+Let $k_v$ be the number of corners of $P$ at $v$, and let each angle of a face be in $[l,u]$. If $P$ occurs, then
+\[
+\begin{aligned}
+ \sum_dq_d(2\pi w_d-dP_d)&+\sum_v\min_{d,\alpha}\big(k_vP_d+(s_v-w_d)\alpha\big)\\
+ &+\sum_j\mu_jt_j-2zB'\ \le\ \sum_{f\in P}m_f .
+\end{aligned}
+\]
+Here $v$ runs over the vertices of $P$, $d$ over its possible degrees, and $\alpha$ over the possible sums of its angles in $P$, that is, $\alpha\in[k_vl,k_vu]$ and $2\pi-\alpha\in[(d-k_v)l,(d-k_v)u]$.
+\end{proposition}
+\begin{proof}
+Add the inequalities of all faces and divide by two. If all corners had the weights $w_d$ and the prices $P_d$, then a vertex of degree $d$ would contribute $2\pi w_d-dP_d$. This gives the first sum. At a vertex of $P$, the $k_v$ corners in $P$ have no price, and the sum $\alpha$ of their angles has the weight $s_v$ in place of $w_d$. This correction is the second sum. The terms with the polynomials are not negative by \eqref{conv}. An edge $e$ has the charge $b_{fe}x_e$ on each side in $P$ and $-zx_e$ on each other side. By the assumption the charges of all edges are together at least $\sum_j\mu_jt_j-2z\sum_ex_e$, and the budget finishes the proof.
+\end{proof}
+The checker computes with integers and with bounds for $2\pi$ and for the angles in the safe direction. The row has to give a contradiction for every list $q$ of the family that has enough vertices with the degrees prescribed in $P$. The faces outside $P$ have to be checked only once for all rows with the same numbers $w_d$, $P_d$, $H_0$ and $z$, so the rows are arranged in blocks with common numbers. If the mirror image of $P$ occurs, then $P$ occurs, too, because the antipodal map reverses the orientation. The search uses $584392$ small maps of this kind for the first family and $331710$ for the second one.
+{\par\raggedright\formal \lean{Lines.Forbid.Embeds} in \file{Lines/Forbid.lean}, \lean{Lines.Forbid.balance} in \file{Lines/ForbidLen.lean}, \lean{Lines.Forbid.rowOK_sound} in \file{Lines/ForbidOk.lean}, \lean{Lines.Forbid.G.blkG_sound} in \file{Lines/ForbidG9.lean}, \lean{Lines.Forbid.G.blkGv_sound} in \file{Lines/Forbid18B.lean}; for the families \lean{L21.Fam4.blkV} in \file{L21/Fam4V.lean} and \lean{L21.Fam5.blkV} in \file{L21/Fam5V.lean}, \lean{L21.N4J.tabs} in \file{L21/N4J.lean} and \lean{L21.N5J.tabs} in \file{L21/N5J.lean}.\par}
+
+\subsection*{The faces next to a small map}
+In Proposition~\ref{small} the weights $s_v$ and the transfers are used only in the faces of $P$. For a part of the small maps of the first family this is not enough. A stronger form uses them in the faces next to $P$, too.
+
+Call a side of a face of $P$ a \emph{rim side} if the other face at this edge does not belong to $P$. This other face is a \emph{rim face}, and we mark its corners at the two ends of the rim side. In the stronger form a marked corner at $v$ has the weight $s_v$ in place of $w_d$ and a price $r_v$ in place of $P_d$. An edge $e$ of $P$ has the same polynomial $H_e$ in both of its faces, a transfer for each of them, and a rim side has a price $m_e$ of its own. The other sides and corners of a rim face are treated as before. A rim face has one, two or three rim sides, since it may meet $P$ at several places. So the row has to satisfy \eqref{face} for three kinds of rim faces,
+\[
+ \begin{aligned}
+ &\text{one rim side } ab: && m_{ab}+r_a+r_b+P_d\ \text{ for all degrees $d$ of the third corner,}\\
+ &\text{two rim sides } ab,bu: && m_{ab}+m_{bu}+r_a+r_b+r_u,\\
+ &\text{three rim sides}: && m_{ab}+m_{bu}+m_{ua}+r_a+r_b+r_u,
+ \end{aligned}
+\]
+where the numbers on the right are the bounds in place of $m_f$. Rim faces that are impossible, because of the number of missing corners or because their third side would join two vertices twice, can be left out. The missing corners at a vertex $v$ of $P$ form gaps between the faces of $P$. If $d$ is the degree of $v$, let $n$ be the number of its marked corners; it is determined up to a few cases by the gaps and by $d$.
+
+\begin{proposition}\label{rim}
+In this situation the conclusion of Proposition~\ref{small} holds with the following changes: the minimum at a vertex $v$ of $P$ is taken over $d$, $n$ and $\alpha$ of
+\[
+ (k_v+n)P_d-n\,r_v+(s_v-w_d)\alpha,
+\]
+where $\alpha$ is now the sum of the angles of the $k_v$ corners in $P$ and of the $n$ marked ones; the right side has the further term $\sum_em_e$ over the rim sides; and the condition for the charges of an edge $e$ of $P$ counts both faces at $e$.
+\end{proposition}
+\begin{proof}
+Give every face the sum of the prices of its three corners and of its three sides, where the price of a corner is $P_d$ or $r_v$, and the price of a side is $m_e$ if the face is a rim face and $e$ a rim side, and zero otherwise. Then each face outside $P$ satisfies \eqref{face} with this sum as its bound, whatever the number of its rim sides is. Now add the inequalities as in the proof of Proposition~\ref{small}. No list of the rim faces is needed, because only the sums over the corners at each vertex and over the rim sides enter.
+\end{proof}
+{\par\raggedright\formal \lean{Lines.Forbid.Rim.priced} in \file{Lines/RimSum.lean}, \lean{Lines.Forbid.Rim.rimOK_sound} in \file{Lines/RimOk.lean}, \lean{Lines.Forbid.G.Rr.blkR_sound} in \file{Lines/RimBlk.lean}; for the first family \lean{L21.Fam4.blkR} in \file{L21/Fam4R.lean}.\par}
+
+\subsection*{States that were treated before}
+Suppose that the search below a state has been finished: every triangulation that realizes the state is in the list of the results, or it contains an earlier root star. The faces and degrees of this state form a small map. If it occurs in another state, then a triangulation that realizes the second state realizes the first one, too, and the second state need not be continued. The two searches use $17649$ and $15613$ small maps of this kind.
+{\par\raggedright\formal \lean{Lines.Gen.done_tab} and \lean{Lines.Gen.ex_done} in \file{Lines/SrchDone.lean}.\par}
+
+\subsection*{The result}
+At the end of a branch all faces are known. The kernel compares the triangulation with the list of the triangulations found. Two faces with a common oriented edge coincide, and the number of faces is known from Euler's formula, so a triangulation that realizes a complete state is equal to it up to the labels.
+
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+Least degree & Lists & Root stars & Units & Stored words & Triangulations\\\midrule
+4 & $115$ & $194$ & $13905$ & $21100719$ & $320$\\
+5 & $25$ & $267$ & $11949$ & $19403569$ & $446$\\
+\midrule
+Together & $140$ & $461$ & $25854$ & $40504288$ & $766$\\
+\bottomrule\end{tabular}\end{center}
+A \emph{unit} is a part of the search that is checked by one evaluation in the kernel, and a word is a number with $64$ bits.
+
+\begin{proposition}\label{result}
+The triangulation of $Y$ is one of $766$ triangulations, up to the labels. One of them is the triangulation of $X$.
+\end{proposition}
+{\par\raggedright\formal \lean{L21.D4.result} in \file{L21/D4E.lean}, \lean{L21.F5.result} in \file{L21/D5E.lean} and \lean{L21.search} in \file{L21/Search.lean}. The lists of the triangulations are \lean{L21.SReg4.reg} and \lean{L21.SReg5.reg}.\par}
+
+\section{Certificates for a single triangulation}\label{endmaps}
+\subsection*{Boxes of edge lengths}
+Now the triangulation is known, and only the $60$ numbers $x_e$ vary. A \emph{box} gives an interval for each $x_e$. If all intervals are $[0,\infty)$, then one row of Proposition~\ref{row} may already exclude the triangulation, with one weight for each of the $21$ lines, one polynomial for each of the $60$ edges and one bound for each of the $40$ faces. It suffices to verify \eqref{face} for faces whose sides are in the intervals of the box, so smaller boxes have better rows. A certificate is a tree. At each node the box is either excluded by a row, or divided into two boxes at a value of one $x_e$, or it is a \emph{final box}, which is treated by other means. In \eqref{cert} the remaining terms with $x_e$ are estimated with the intervals of the box, and a row may also use that a path from a point to its antipode has at least the length $\pi$.
+
+Some triangulations have symmetries. Suppose that a symmetry maps the box to itself and the edge $e$ to $e'$. If a configuration in the box satisfies the condition for the first part of a division at $e'$ in place of $e$, then a relabelling of it satisfies the condition at $e$. So in the second part of the division we may assume the opposite condition for all images of $e$ at the same time.
+{\par\raggedright\formal \lean{Lines.Pair.one_sound} in \file{Lines/CertPair.lean}, \lean{Lines.Pair.run_sound} and \lean{Lines.Pair.into_of_run} in \file{Lines/CertPairTree.lean}, \lean{Lines.Pair.CertP.out} in \file{Lines/CertPairPath.lean}; for $21$ lines \lean{L21.cert_out} in \file{L21/CTab.lean}.\par}
+
+\subsection*{Coarse and fine tables}
+The threshold $c_0$ is very close to $c$, and some triangulations have configurations whose coherence is only slightly larger. For them the errors of the tables matter. A table with $128$ levels and $128$ parts has more than a million nodes. It would be too expensive to add the integers at all nodes for every face and every row. But a face comes close to its bound in few places only.
+
+The test therefore begins with a table with few nodes. The set of all faces, described by $\theta$ and $(u_1,u_2,u_3)$, is divided into regions. If all nodes of the coarse table around a region satisfy the bound, then the bound holds for all faces of the region, and nothing more is to be done there. Otherwise the region is divided further, and a finer table is used. Every face lies in one of the regions, and in each region the last table that was used proves the bound. In particular the values of different tables are never compared with each other.
+{\par\raggedright\formal \lean{Lines.Ctf.good_of_wf} in \file{Lines/CtfSndF.lean} and \lean{L21.CTree.good} in \file{L21/CTreeOK.lean}.\par}
+
+\subsection*{The results}
+The search leaves $766$ triangulations. For $759$ of them there are certificates without final boxes, with $66586$ rows together. For $337$ of these triangulations one row is enough. The other seven triangulations are the subject of the rest of this section.
+
+\subsection*{The triangulation of the best configuration and its relatives}
+The polyhedron of $X$ has five pairs of opposite edges at which its two faces are almost in one plane. For such an edge $ab$ with the faces $abu$ and $bav$, the point $v$ is below the plane of $a,b,u$ by a very small amount only. So $a,u,b,v$ is nearly a plane quadrilateral, and $X$ is close to configurations whose polyhedron has the other diagonal $uv$ as an edge. If some of the five diagonals are replaced by the other ones, we get further triangulations. Up to isomorphism there are seven of them, and all are in the list of the search. If all five edges are replaced, rows exclude the triangulation; it is one of the $759$ above. The other six are difficult. By numerical computations there are configurations with these triangulations whose coherence exceeds $c_0$ by $2\cdot10^{-5}$ to $4\cdot10^{-4}$ only. They are near $X$.
+
+It would need very many rows to show that such a triangulation does not occur for coherence at most $c_0$. We need not do it. It is enough that every configuration with one of these triangulations and coherence at most $c$ is congruent to $X$. Therefore we treat the triangulation of $X$ and these six in the same way. Rows of Section~\ref{rows} lead to final boxes, and the following section treats these boxes.
+
+\section{Trees of boxes}\label{states}
+\subsection*{One triangle on a box}
+A row of Section~\ref{rows} contains one inequality for all faces, and it loses a little in each of them because the values of the functions between the nodes of the grid are estimated. In the final boxes we use the angles themselves. The spherical angle at $i$ of the face $(i,j,k)$ is
+\begin{equation}\label{angle}
+ A(x,y,z)=\arccos\frac{x-yz}{\sqrt{(1-y^2)(1-z^2)}},\qquad x=p_{jk},\ y=p_{ij},\ z=p_{ik}.
+\end{equation}
+Let $w_i$ be weights of the lines, and let
+\[
+ g_f(x,y,z)=w_iA(x,y,z)+w_jA(y,z,x)+w_kA(z,x,y)
+\]
+be the weighted sum of the three angles of the face $f$. We add a linear function of $x,y,z$ and look for a lower bound on a box, that is, on a product of three intervals.
+
+\begin{lemma}\label{corner}
+Let $g$ be twice continuously differentiable on a box with the half widths $h_1,h_2,h_3$, and let $\partial_\nu^2g\le M_\nu$ with $M_\nu\ge0$. Then every value of $g$ on the box is at least the smallest value at the eight corners, minus $\frac12(h_1^2M_1+h_2^2M_2+h_3^2M_3)$.
+\end{lemma}
+\begin{proof}
+Let $g$ first be a function of one variable on $[a,b]$ with $g''\le M$, and let $h$ be the half width. The function $g(x)+\frac12M(x-a)(b-x)$ is concave. So it is at least the smaller one of its values at the ends, and these are $g(a)$ and $g(b)$. Since $(x-a)(b-x)\le h^2$, this gives $g(x)\ge\min(g(a),g(b))-\frac12h^2M$. Apply it to the three variables, one after the other.
+\end{proof}
+The bound is exact at the corners, and the loss is of second order in the size of the box. The second derivatives of $g_f$ are elementary functions; the kernel computes bounds for them, and values of $A$ at the corners, with integers.
+{\par\raggedright\formal \lean{Lines.TriS.tri_min} in \file{Lines/TriSecond.lean}; the angles at the corners \lean{Lines.TriS.ang_sound} in \file{Lines/TriOne.lean}, the second derivatives in \file{Lines/TriPoly.lean} and \file{Lines/TriLocal.lean}.\par}
+
+\subsection*{Rows for the triangles}
+Consider a box $P$, an interval $[l_e,u_e]$ for each of the $60$ inner products $p_e$. Give the lines weights $w_v$. For each edge $e$ choose a number $k_e$, and add $k_ep_e$ to $g_f$ for one of the two faces at $e$ and $-k_ep_e$ for the other one. Let $m_f$ be the lower bound of Lemma~\ref{corner} for the resulting function of the face $f$ on $P$. The linear terms cancel in the sum over all faces, and the angles at each vertex have the sum $2\pi$. So
+\begin{equation}\label{staterow}
+ \sum_fm_f\ \le\ 2\pi\sum_vw_v
+\end{equation}
+for every configuration in $P$. If \eqref{staterow} is false, then $P$ contains no configuration. Otherwise let $e$ be an edge and $f$ one of its faces. For this face we compute two bounds in place of $m_f$, one from the four corners with $p_e=l_e$ and one from the four corners with $p_e=u_e$. Let $\varphi(l_e)$ and $\varphi(u_e)$ be the difference of the left and the right side of \eqref{staterow} with these two numbers. Then
+\[
+ (u_e-p_e)\,\varphi(l_e)+(p_e-l_e)\,\varphi(u_e)\ \le\ 0 .
+\]
+If $\varphi(l_e)>0>\varphi(u_e)$, this gives a larger lower end for $p_e$, and in the opposite case a smaller upper end.
+{\par\raggedright\formal \lean{Lines.TriS.row_le} in \file{Lines/TriRow.lean}, \lean{Lines.TriS.row_ends}, \lean{Lines.TriS.ends_lo} and \lean{Lines.TriS.ends_hi} in \file{Lines/TriEnds.lean}.\par}
+
+\subsection*{Cells}
+ The loss in Lemma~\ref{corner} is of second order in the size of the box. To make it
+smaller it is not necessary to divide the box $P$ itself. We divide only the box of the three sides
+of one face $f$ into finitely many boxes, the \emph{cells} of $f$, and apply the lemma to each cell.
+The least one of the bounds is a lower bound $m_f$ for the function of $f$ on $P$. The numbers of
+cells of the faces are added in the sum \eqref{staterow}, while divisions of $P$ at the edges of several
+faces would multiply the number of boxes.
+
+A small change gives the new end of an interval from one bound for each face. Add the further term
+$\tau\,(p_e-l_e)$ with $\tau>0$ to the function of one of the two faces at the edge $e$. The terms of
+the other edges cancel as before, and \eqref{staterow} becomes
+\[
+  \sum_f m_f\;\le\;2\pi\sum_v w_v+\tau\,(p_e-l_e).
+\]
+This is a lower bound for $p_e$. In the same way $\tau\,(u_e-p_e)$ gives an upper bound.
+{\par\raggedright\formal \lean{Lines.TriS.shut_treeC} in \file{Lines/TriCell.lean} and \lean{Lines.TriS.shut_treeCF} in \file{Lines/TriCellE.lean}.\par}
+
+\subsection*{The convexity at an edge}
+In a face of a nearly square quadrilateral the difference between the two diagonals is small. The following exact inequality decides between them.
+\begin{lemma}\label{cut}
+Let $ab$ be an edge of the polyhedron, and let $abu$ and $bav$ be its two faces. Then
+\[
+ \min\big(\ip ua+\ip ub,\ \ip va+\ip vb\big)\ \le\ 1+\ip ab .
+\]
+\end{lemma}
+\begin{proof}
+Let $n$ be the normal of the plane of the face $abu$, so that $\ip na=\ip nb=\ip nu=r>0$, and $\ip nv\le r$ since the polyhedron is on one side of the plane. The points $u$ and $v$ are on different sides of the plane through $0$, $a$ and $b$. Hence $su+tv=\alpha(a+b)+\beta(a-b)$ with some $s,t>0$ and real numbers $\alpha,\beta$. Since $a-b$ is orthogonal to $a+b$ and to $n$, we have $\ip{su+tv}{a+b}=2\alpha(1+\ip ab)$ and $\ip n{su+tv}=2\alpha r$. Therefore
+\[
+ s\,\ip u{a+b}+t\,\ip v{a+b}=\frac{1+\ip ab}{r}\,\ip n{su+tv}\ \le\ (s+t)(1+\ip ab).
+\]
+So at least one of the two numbers $\ip u{a+b}$, $\ip v{a+b}$ is at most $1+\ip ab$.
+\end{proof}
+For a square there is equality. On a box the lemma gives a lower end for $p_{ab}$ from the lower ends of the four other sides.
+{\par\raggedright\formal \lean{Tammes.cut_vec} and \lean{Tammes.Metric.cut} in \file{Lines/HullCut22.lean}.\par}
+
+\subsection*{The trees}
+A certificate for a final box is a tree. At each node the box is made smaller by several rows \eqref{staterow}, or by Lemma~\ref{cut}; or it is divided into two boxes at a value of one $p_e$; or it ends, because a row excludes it, or because it lies in a box that is known already. The \emph{size} of a tree is the number of its nodes at which rows are evaluated. All rows of one node are computed together, as one calculation with long natural numbers. At the beginning one has to know that the angles at each vertex have the sum $2\pi$ for all configurations in the box. The angles are positive, their sum is a multiple of $2\pi$, and rough bounds on the box show that it is less than $4\pi$.
+{\par\raggedright\formal \lean{Lines.TriS.step_ok} in \file{Lines/TriStep.lean}, \lean{Lines.TriS.walkW_sound} in \file{Lines/TriWalk.lean}, \lean{Lines.TriS.sys_box} in \file{Lines/TriShut.lean}.\par}
+
+\subsection*{The results}
+\begin{center}\small\begin{tabular}{lrr}\toprule
+Triangulation & Rows of Section~\ref{endmaps} & Final boxes\\\midrule
+of the best configuration & $202756$ & $421$\\
+with one other diagonal & $93759$ & $80$\\
+with two other diagonals & $91913$ & $176$\\
+ & $4473$ & $9$\\
+with three other diagonals & $28670$ & $65$\\
+ & $2487$ & $2$\\
+with four other diagonals & $5402$ & $2$\\
+\bottomrule\end{tabular}\end{center}
+The triangulation of $X$ has more symmetries than $X$. Therefore $X$ appears at $12$ places in the space of the numbers $p_e$. In each final box the tree ends with contradictions and with boxes in the neighbourhoods of $X$ in which Proposition~\ref{unique} holds.
+
+\begin{proposition}\label{best}
+If $Y$ has coherence at most $c$ and one of these seven triangulations, then $Y$ is congruent to $X$.
+\end{proposition}
+{\par\raggedright\formal \lean{L21.BestEnd.fin} in \file{L21/BestEnd.lean}, with the final boxes in \lean{L21.Best.best} in \file{L21/BestA.lean} and the places of $X$ in \file{L21/RegionX.lean}; \lean{L21.F1End.fin} in \file{L21/F1End.lean} to \lean{L21.F6End.fin} in \file{L21/F6End.lean} for the six others. All other triangulations: \lean{L21.out5} in \file{L21/Out5.lean} and \lean{L21.out4} in \file{L21/Out4.lean}.\par}
+
+\section{Uniqueness near the best configuration}\label{local}
+\begin{proposition}\label{unique}
+Let $\mathcal T$ be one of the seven triangulations, and let $X$ be labelled such that its points are the vertices of $\mathcal T$. Let $Y$ be a set of $21$ lines with coherence at most $c$ whose polyhedron has the triangulation $\mathcal T$. If the inner products at the edges of $\mathcal T$ satisfy $|p_e(Y)-p_e(X)|\le 1/500$, then $Y$ is congruent to $X$.
+\end{proposition}
+\begin{proof}
+The faces of $\mathcal T$ are also spherical triangles with corners in $X$. If $\mathcal T$ is not the triangulation of the polyhedron of $X$, then two of these triangles may form a quadrilateral with the wrong diagonal, but they still cover the sphere once, and the sums of their angles at the points of $X$ are $2\pi$. The proof uses nothing else about $X$.
+
+Now we need that the angles at a vertex have the sum $2\pi$ for $Y$. The angles are positive and close to those of $X$. Bounds for them show that the sum is less than $4\pi$, and since it is a positive multiple of $2\pi$, it is $2\pi$.
+
+Let $\delta_e=p_e(Y)-p_e(X)$. We go from $X$ to $Y$ in two steps: first the inner products of the pairs of lines at the least angle change, then the others. On both segments all faces remain nondegenerate, so \eqref{angle} is differentiable. The angles at a vertex have the same sum for $X$ and for $Y$. We multiply the differences by weights and add over the vertices. By the mean value theorem each choice $r$ of weights gives an equation $\sum_eJ_{re}\delta_e=0$, where $J_{re}$ is a combination of derivatives of the angles at intermediate points, with explicit bounds. The certificate contains several choices, and it assigns one of the equations to each edge: the first equation to the edges with $p_e(X)=c$, and one further equation to each of the other edges.
+
+If $p_e(X)=c$, then $\delta_e\le0$, because $Y$ has coherence at most $c$. Hence in each equation all $\delta_e$ of the edges to which it is assigned have the same sign. Let $a_{re}$ be a lower bound for $J_{re}$ if $r$ is assigned to $e$, and a lower bound for $-|J_{re}|$ otherwise. Then the equation $r$, or its negative, shows
+\[
+ \sum_ea_{re}|\delta_e|\le0 .
+\]
+A finite check with integers shows $\sum_ra_{re}>0$ for every edge $e$. Adding the inequalities over all $r$ gives $\delta_e=0$ for all edges.
+
+So all edges have the same length for $Y$ and for $X$. An orthogonal map carries the corners of one face of $X$ to those of $Y$. Two corners of the next face are then known, and the two other inner products and the orientation determine the third one. Going from face to face we see that the same orthogonal map carries all points of $X$ to those of $Y$.
+\end{proof}
+{\par\raggedright\formal \lean{Tammes.Loc.angle_sum_w} in \file{Tammes/LocSum.lean}, \lean{Tammes.Loc.K.winner} in \file{Tammes/LocSound.lean}, \lean{Tammes.Loc.map_of_edges} in \file{Tammes/LocPlace.lean}, \lean{Lines.LocK.relation_half}, \lean{Lines.LocK.equal_half} and \lean{Lines.LocK.unique_lines} in \file{Lines/Loc.lean}; \lean{L21.IsX.local_unique} in \file{L21/Loc.lean}.\par}
+
+\section{The end of the proof}\label{conclusion}
+Let $Y$ be a set of $21$ lines with coherence at most $c$. Since $c<c_0$, there is a triangulation for $Y$ as in Lemma~\ref{hull}. By Proposition~\ref{result} it is one of $766$ triangulations. The certificates of Section~\ref{endmaps} exclude all of them except seven, and Proposition~\ref{best} shows that $Y$ is congruent to $X$. In particular the coherence of $Y$ is $c$. This proves Theorem~\ref{main}.
+{\par\raggedright\formal \lean{L21.lines21_of_search} in \file{L21/End.lean}, \lean{L21.lines21_of_maps} in \file{L21/Final.lean} and \lean{L21.lines21} in \file{L21/Proof.lean}. The theorem about angles is \lean{Lines21.optimal_21_lines} in \file{Showcase21_WithProofs.lean}.\par}
+
+\begin{thebibliography}{9}
+\bibitem{chs} J. H. Conway, R. H. Hardin and N. J. A. Sloane,
+Packing lines, planes, etc.: packings in Grassmannian spaces,
+\emph{Experimental Mathematics} \textbf{5} (1996), 139--159.
+\href{https://arxiv.org/abs/math/0208004}{arXiv:math/0208004}.
+\end{thebibliography}
+\end{document}

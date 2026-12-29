@@ -1,0 +1,98 @@
+name = "ProjectiveCodes"
+version = "0.1.0"
+defaultTargets = ["Showcase18", "Showcase18_WithProofs", "Showcase20", "Showcase20_WithProofs", "Showcase21", "Showcase21_WithProofs", "Showcase22", "Showcase22_WithProofs"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "db584cd6d46c92f209a44c0f1c829460d327499d"
+
+# The linters comment on the style of the code only. Errors and the use of `sorry` are reported as always.
+# Without the asynchronous elaboration the certificates of a module are checked one after the other; this
+# needs less memory.
+[leanOptions]
+linter.all = false
+Elab.async = false
+
+# The libraries common to all cases. Tammes: triangulations of the sphere, tables of angles, the
+# checkers of the certificates and their soundness theorems, local uniqueness.
+[[lean_lib]]
+name = "Tammes"
+srcDir = "LeanCode"
+globs = ["Tammes.+"]
+
+# Lines: what is new for lines in place of points. Triangulations that are invariant under the
+# antipodal map, the search on the projective plane, certificates with one weight for each pair of
+# opposite edges, local uniqueness for lines.
+[[lean_lib]]
+name = "Lines"
+srcDir = "LeanCode"
+globs = ["Lines.+"]
+
+# 18 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase18"
+srcDir = "18-Lines"
+
+# The same statement with its proof, which imports the libraries Tammes, Lines and L18.
+[[lean_lib]]
+name = "Showcase18_WithProofs"
+srcDir = "18-Lines"
+
+# The proof for 18 lines: the modules that are stored in 18-Lines/LeanCode/L18 as they are, and
+# the data modules, which unpack.py writes into this folder from the archives of Certificates.
+[[lean_lib]]
+name = "L18"
+srcDir = "18-Lines/LeanCode"
+globs = ["L18.+"]
+
+# 20 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase20"
+srcDir = "20-Lines"
+
+# The same statement with its proof, which imports the libraries Tammes, Lines, L22, L21 and L20.
+[[lean_lib]]
+name = "Showcase20_WithProofs"
+srcDir = "20-Lines"
+
+# The proof for 20 lines: the modules that are stored in 20-Lines/LeanCode/L20 as they are, and
+# the data modules, which unpack.py writes into this folder from the archives of Certificates.
+[[lean_lib]]
+name = "L20"
+srcDir = "20-Lines/LeanCode"
+globs = ["L20.+"]
+
+# 21 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase21"
+srcDir = "21-Lines"
+
+# The same statement with its proof, which imports the libraries Tammes, Lines, L22 and L21.
+[[lean_lib]]
+name = "Showcase21_WithProofs"
+srcDir = "21-Lines"
+
+# The proof for 21 lines: the modules that are stored in 21-Lines/LeanCode/L21 as they are, and
+# the data modules, which unpack.py writes into this folder from the archives of Certificates.
+[[lean_lib]]
+name = "L21"
+srcDir = "21-Lines/LeanCode"
+globs = ["L21.+"]
+
+# 22 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase22"
+srcDir = "22-Lines"
+
+# The same statement with its proof, which imports the libraries Tammes, Lines and L22.
+[[lean_lib]]
+name = "Showcase22_WithProofs"
+srcDir = "22-Lines"
+
+# The proof for 22 lines: the modules that are stored in 22-Lines/LeanCode/L22 as they are, and
+# the data modules, which unpack.py writes into this folder from the archives of Certificates.
+[[lean_lib]]
+name = "L22"
+srcDir = "22-Lines/LeanCode"
+globs = ["L22.+"]
